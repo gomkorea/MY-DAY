@@ -1,0 +1,9 @@
+{
+  "name": "MY DAY - 스마트 일정관리",
+  "short_name": "MY DAY",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f6fa",
+  "theme_color": "#1769e0",
+  "lang": "ko-KR"
+}

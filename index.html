@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1769e0"><meta name="description" content="MY DAY 개인 일정·업무·성장 관리">
+<link rel="manifest" href="manifest.webmanifest">
+<title>MY DAY</title>
+<style>
+:root{--blue:#1769e0;--blue2:#eaf2ff;--ink:#172033;--muted:#6c778b;--line:#e6eaf0;--bg:#f4f6fa;--white:#fff;--red:#e5484d;--green:#16865b;--amber:#b7791f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif}
+header{background:var(--blue);color:white;padding:18px 18px 22px;border-radius:0 0 24px 24px}
+.top{display:flex;justify-content:space-between;align-items:center}.brand{font-size:22px;font-weight:800;letter-spacing:.3px}.date{opacity:.9;font-size:13px;margin-top:5px}
+main{max-width:900px;margin:auto;padding:14px 14px 92px}.card{background:white;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 2px 10px #182b4a0a}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:-4px}.stat{background:#fff;border-radius:16px;padding:14px}.stat b{font-size:24px;color:var(--blue);display:block}.stat span{font-size:12px;color:var(--muted)}
+h2{font-size:17px;margin:4px 0 12px}h3{font-size:14px;margin:12px 0 8px;color:#3d4b63}
+button{border:0;border-radius:12px;padding:11px 14px;background:var(--blue);color:white;font-weight:650;font-size:14px;cursor:pointer}
+button.secondary{background:var(--blue2);color:var(--blue)}button.ghost{background:#f1f3f6;color:#334155}button.danger{background:#fff0f0;color:var(--red)}
+input,textarea,select{width:100%;border:1px solid var(--line);border-radius:11px;padding:11px;font:inherit;background:#fff;color:var(--ink);margin:4px 0 9px}
+textarea{min-height:68px;resize:vertical}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.tabs{display:flex;gap:7px;overflow:auto;margin:10px 0}.tabs button{white-space:nowrap;background:#e9edf4;color:#475569}.tabs button.active{background:var(--blue);color:white}
+nav{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:4}
+nav button{background:transparent;color:#64748b;padding:8px 10px;font-size:11px;min-width:58px}nav button.active{color:var(--blue);background:var(--blue2)}nav .ico{display:block;font-size:19px;margin-bottom:2px}
+.task{display:flex;gap:10px;align-items:flex-start;border-bottom:1px solid var(--line);padding:11px 0}.task:last-child{border:0}.task input[type=checkbox]{width:20px;height:20px;margin:2px 0;accent-color:var(--blue)}.tasktext{flex:1}.tasktext strong{display:block;font-size:14px}.tasktext small{color:var(--muted)}.done strong{text-decoration:line-through;color:#8792a5}
+.badge{display:inline-block;font-size:11px;padding:3px 7px;border-radius:20px;background:#eef2f7;color:#475569;margin-right:4px}.urgent{background:#fff0f0;color:var(--red)}.weekly{background:#fff7e6;color:var(--amber)}.today{background:#eaf2ff;color:var(--blue)}
+.calendar-head{display:flex;justify-content:space-between;align-items:center}.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.dayname{font-size:11px;color:var(--muted);padding:6px 0}.day{padding:10px 0;border-radius:10px;background:#fff;color:var(--ink);font-size:14px;font-weight:650;min-height:44px;width:100%;}.day.selected{background:var(--blue);color:#fff}.day.marked:after{content:"•";display:block;color:#16a36a;line-height:8px}.day.selected.marked:after{color:white}
+.empty{color:var(--muted);font-size:13px;padding:10px 0}.progress{height:9px;background:#edf0f5;border-radius:10px;overflow:hidden}.progress i{display:block;height:100%;background:var(--blue);border-radius:10px}.hidden{display:none!important}.hint{font-size:12px;color:var(--muted);line-height:1.5}.section-title{display:flex;justify-content:space-between;align-items:center}.pill{font-size:12px;color:var(--blue);background:var(--blue2);padding:5px 9px;border-radius:20px}
+@media(min-width:700px){main{padding:20px 24px 100px}.stats{grid-template-columns:repeat(4,1fr)}.layout{display:grid;grid-template-columns:1.15fr .85fr;gap:12px}.layout .card{margin:0}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><div class="brand">MY DAY</div><div class="date" id="todayLabel"></div></div><div>☀️</div></div></header>
+<main>
+<section id="home">
+ <div class="stats">
+  <div class="stat"><b id="todoCount">0</b><span>남은 업무</span></div>
+  <div class="stat"><b id="doneRate">0%</b><span>오늘 업무 완료율</span></div>
+  <div class="stat"><b id="exerciseTotal">0분</b><span>오늘 운동</span></div>
+  <div class="stat"><b id="studyTotal">0분</b><span>오늘 자기개발</span></div>
+ </div>
+ <div class="card"><div class="section-title"><h2>오늘의 업무</h2><span class="pill" id="homeDate"></span></div><div class="progress"><i id="homeProgress" style="width:0%"></i></div><div id="homeTasks"></div><button class="secondary" onclick="show('tasks')">업무 전체 보기</button></div>
+ <div class="card"><h2>오늘의 성장 기록</h2><div id="homeGrowth" class="empty">아직 기록이 없습니다.</div><button class="secondary" onclick="show('growth')">운동·자기개발 기록하기</button></div>
+</section>
+<section id="calendar" class="hidden">
+ <div class="card"><div class="calendar-head"><button class="ghost" onclick="moveMonth(-1)">‹</button><h2 id="monthTitle"></h2><button class="ghost" onclick="moveMonth(1)">›</button></div><div class="grid" id="calendarGrid"></div></div>
+ <div class="card"><h2 id="selectedTitle">선택한 날짜</h2><div id="selectedTasks"></div><button onclick="show('tasks')">이 날짜 업무 추가</button></div>
+ <p class="hint">MY DAY 자체 달력입니다. 삼성 캘린더와는 연동하지 않으며, 이 앱에 등록한 일정만 표시합니다.</p>
+</section>
+<section id="tasks" class="hidden">
+ <div class="card"><h2>업무 등록</h2>
+ <label>업무 구분</label><select id="taskType"><option value="today">오늘 해야 할 업무</option><option value="weekly">금주 중 해야 할 업무</option><option value="urgent">긴급하게 해야 할 업무</option></select>
+ <label>업무명</label><input id="taskTitle" placeholder="예: 주간 실적 보고서 작성">
+ <label>상세 메모</label><textarea id="taskMemo" placeholder="업무 내용이나 준비사항"></textarea>
+ <div class="row"><div><label>마감일</label><input type="date" id="taskDate"></div><div><label>마감 시간</label><input type="time" id="taskTime"></div></div>
+ <div class="row"><div><label>알림</label><select id="taskReminder"><option value="none">알림 없음</option><option value="10">10분 전</option><option value="30">30분 전</option><option value="60">1시간 전</option></select></div><div style="align-self:end"><button style="width:100%" onclick="addTask()">업무 저장</button></div></div>
+ </div>
+ <div class="card"><h2>업무 목록</h2><div class="tabs"><button class="active" onclick="filterTasks('all',this)">전체</button><button onclick="filterTasks('weekly',this)">금주</button><button onclick="filterTasks('today',this)">오늘</button><button onclick="filterTasks('urgent',this)">긴급</button></div><div id="taskList"></div></div>
+</section>
+<section id="growth" class="hidden">
+ <div class="card"><h2>운동 기록</h2><input id="exerciseName" placeholder="운동 종류 (예: 걷기, 근력운동)"><textarea id="exerciseMemo" placeholder="운동 내용"></textarea><div class="row"><input type="time" id="exerciseStart"><input type="time" id="exerciseEnd"></div><button onclick="addGrowth('exercise')">운동 기록 저장</button></div>
+ <div class="card"><h2>자기개발 기록</h2><select id="studyName"><option>독서</option><option>외국어 공부</option><option>자격증 공부</option><option>직무 역량 개발</option><option>강의 수강</option><option>기타</option></select><textarea id="studyMemo" placeholder="무엇을 공부했나요?"></textarea><div class="row"><input type="time" id="studyStart"><input type="time" id="studyEnd"></div><button onclick="addGrowth('study')">자기개발 기록 저장</button></div>
+ <div class="card"><h2>오늘의 기록</h2><div id="growthList"></div></div>
+ <div class="card"><h2>일일 목표 설정</h2><div class="row"><div><label>운동 목표(분)</label><input type="number" id="exerciseGoal" min="0" value="30"></div><div><label>자기개발 목표(분)</label><input type="number" id="studyGoal" min="0" value="30"></div></div><button class="secondary" onclick="saveGoals()">목표 저장</button></div>
+</section>
+<section id="analysis" class="hidden">
+ <div class="card"><h2>실천 분석</h2><div id="analysisContent"></div></div>
+ <div class="card"><h2>데이터 내보내기</h2><p class="hint">업무 및 성장 기록을 CSV 파일로 저장합니다. 엑셀에서 열 수 있습니다.</p><button onclick="exportCSV()">CSV 다운로드</button></div>
+ <div class="card"><h2>데이터 백업</h2><button class="secondary" onclick="backup()">백업 파일 만들기</button><label style="display:block;margin-top:12px">백업 파일 복원</label><input type="file" id="restoreFile" accept="application/json"><button class="ghost" onclick="restore()">복원하기</button></div>
+</section>
+</main>
+<nav>
+<button class="active" onclick="show('home',this)"><span class="ico">⌂</span>홈</button>
+<button onclick="show('calendar',this)"><span class="ico">▦</span>달력</button>
+<button onclick="show('tasks',this)"><span class="ico">☑</span>업무</button>
+<button onclick="show('growth',this)"><span class="ico">♡</span>성장</button>
+<button onclick="show('analysis',this)"><span class="ico">▥</span>분석</button>
+</nav>
+<script>
+const $=id=>document.getElementById(id), today=()=>new Date().toISOString().slice(0,10);
+let data=JSON.parse(localStorage.getItem('myday-data')||'{"tasks":[],"growth":[],"goals":{"exercise":30,"study":30}}');
+let selected=today(), month=new Date(), taskFilter='all';
+function save(){localStorage.setItem('myday-data',JSON.stringify(data));render()}
+function show(id,btn){document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');else [...document.querySelectorAll('nav button')].find(b=>b.textContent.includes(({home:'홈',calendar:'달력',tasks:'업무',growth:'성장',analysis:'분석'})[id])).classList.add('active');render()}
+function addTask(){let title=$('taskTitle').value.trim();if(!title){alert('업무명을 입력해 주세요.');return}data.tasks.push({id:Date.now(),type:$('taskType').value,title,memo:$('taskMemo').value,date:$('taskDate').value||selected,time:$('taskTime').value,reminder:$('taskReminder').value,done:false});$('taskTitle').value='';$('taskMemo').value='';save()}
+function toggleTask(id){let t=data.tasks.find(x=>x.id===id);t.done=!t.done;save()}
+function delTask(id){if(confirm('이 업무를 삭제할까요?')){data.tasks=data.tasks.filter(x=>x.id!==id);save()}}
+function filterTasks(f,b){taskFilter=f;document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderTasks()}
+function taskHTML(t){return `<div class="task ${t.done?'done':''}"><input type="checkbox" ${t.done?'checked':''} onchange="toggleTask(${t.id})"><div class="tasktext"><strong>${esc(t.title)}</strong><small>${esc(t.memo||'')}${t.date?' · '+t.date:''}${t.time?' '+t.time:''}</small><div><span class="badge ${t.type}">${({weekly:'금주',today:'오늘',urgent:'긴급'})[t.type]}</span>${t.reminder!=='none'?'<span class="badge">알림 '+t.reminder+'분 전</span>':''}</div></div><button class="danger" onclick="delTask(${t.id})">삭제</button></div>`}
+function renderTasks(){let a=data.tasks.filter(t=>taskFilter==='all'||t.type===taskFilter);$('taskList').innerHTML=a.length?a.sort((x,y)=>(x.done-y.done)||x.date.localeCompare(y.date)).map(taskHTML).join(''):'<div class="empty">등록된 업무가 없습니다.</div>'}
+function addGrowth(kind){let start=$(kind+'Start').value,end=$(kind+'End').value,name=kind==='exercise'?$('exerciseName').value.trim():$('studyName').value,memo=kind==='exercise'?$('exerciseMemo').value:$('studyMemo').value;if(!name){alert('활동명을 입력해 주세요.');return}let mins=duration(start,end);data.growth.push({id:Date.now(),kind,name,memo,start,end,mins,date:selected});if(kind==='exercise'){$('exerciseName').value='';$('exerciseMemo').value=''}else $('studyMemo').value='';save()}
+function duration(a,b){if(!a||!b)return 0;let [h,m]=a.split(':').map(Number),[x,y]=b.split(':').map(Number);let n=x*60+y-(h*60+m);return n<0?n+1440:n}
+function addGrowthLine(g){return `<div class="task"><div class="tasktext"><strong>${g.kind==='exercise'?'🏃':'📘'} ${esc(g.name)} · ${g.mins}분</strong><small>${esc(g.memo||'메모 없음')} · ${g.start||'시간 미입력'}–${g.end||'시간 미입력'}</small></div></div>`}
+function renderGrowth(){let a=data.growth.filter(g=>g.date===selected);$('growthList').innerHTML=a.length?a.map(addGrowthLine).join(''):'<div class="empty">아직 기록이 없습니다.</div>';let ex=a.filter(g=>g.kind==='exercise').reduce((s,g)=>s+g.mins,0),st=a.filter(g=>g.kind==='study').reduce((s,g)=>s+g.mins,0);$('exerciseTotal').textContent=ex+'분';$('studyTotal').textContent=st+'분';$('homeGrowth').innerHTML=a.length?a.map(addGrowthLine).join(''):'아직 기록이 없습니다.'}
+function renderCalendar(){let y=month.getFullYear(),m=month.getMonth();$('monthTitle').textContent=y+'년 '+(m+1)+'월';let first=new Date(y,m,1).getDay(),last=new Date(y,m+1,0).getDate(),names=['일','월','화','수','목','금','토'];let out=names.map(n=>`<div class="dayname">${n}</div>`).join('');for(let i=0;i<first;i++)out+='<div></div>';for(let d=1;d<=last;d++){let key=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,marked=data.tasks.some(t=>t.date===key);out+=`<button class="day ${selected===key?'selected':''} ${marked?'marked':''}" onclick="pickDate('${key}')">${d}</button>`}$('calendarGrid').innerHTML=out;$('selectedTitle').textContent=selected+' 업무';let a=data.tasks.filter(t=>t.date===selected);$('selectedTasks').innerHTML=a.length?a.map(taskHTML).join(''):'<div class="empty">이 날짜에 등록된 업무가 없습니다.</div>'}
+function pickDate(d){selected=d;$('taskDate').value=d;render()}
+function moveMonth(n){month.setMonth(month.getMonth()+n);renderCalendar()}
+function renderAnalysis(){let tasks=data.tasks,done=tasks.filter(t=>t.done).length,rate=tasks.length?Math.round(done/tasks.length*100):0,ex=data.growth.filter(g=>g.kind==='exercise').reduce((s,g)=>s+g.mins,0),st=data.growth.filter(g=>g.kind==='study').reduce((s,g)=>s+g.mins,0);$('analysisContent').innerHTML=`<p>전체 업무 완료율 <b>${rate}%</b> (${done}/${tasks.length})</p><div class="progress"><i style="width:${rate}%"></i></div><p>운동 누적 시간 <b>${ex}분</b></p><p>자기개발 누적 시간 <b>${st}분</b></p><p class="hint">현재 통계는 이 기기에 저장된 전체 기록 기준입니다.</p>`}
+function render(){let a=data.tasks.filter(t=>t.date===today()),done=a.filter(t=>t.done).length,rate=a.length?Math.round(done/a.length*100):0;$('todayLabel').textContent=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'});$('homeDate').textContent=today();$('todoCount').textContent=a.filter(t=>!t.done).length;$('doneRate').textContent=rate+'%';$('homeProgress').style.width=rate+'%';$('homeTasks').innerHTML=a.length?a.slice(0,5).map(taskHTML).join(''):'<div class="empty">오늘 등록된 업무가 없습니다.</div>';renderGrowth();renderTasks();renderCalendar();renderAnalysis();$('exerciseGoal').value=data.goals.exercise;$('studyGoal').value=data.goals.study}
+function saveGoals(){data.goals={exercise:+$('exerciseGoal').value||0,study:+$('studyGoal').value||0};save();alert('목표를 저장했습니다.')}
+function exportCSV(){let rows=[['구분','날짜','제목','메모','시작','종료','시간(분)','완료']];data.tasks.forEach(t=>rows.push(['업무',t.date,t.title,t.memo,'','', '',t.done?'완료':'미완료']));data.growth.forEach(g=>rows.push([g.kind==='exercise'?'운동':'자기개발',g.date,g.name,g.memo,g.start,g.end,g.mins,'완료']));let csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');download(new Blob([csv],{type:'text/csv;charset=utf-8'}),'myday_records.csv')}
+function backup(){download(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),'myday_backup.json')}
+function restore(){let f=$('restoreFile').files[0];if(!f){alert('백업 파일을 선택해 주세요.');return}let r=new FileReader();r.onload=()=>{try{data=JSON.parse(r.result);save();alert('복원했습니다.')}catch(e){alert('올바른 백업 파일이 아닙니다.')}};r.readAsText(f)}
+function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('taskDate').value=today();render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+if('Notification' in window && Notification.permission==='default'){/* 알림은 사용자가 직접 권한을 허용한 뒤 별도 구현 가능 */}
+</script>
+</body></html>
